@@ -2,25 +2,17 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { WifiOff, RotateCcw, Home, Bookmark, BookOpen, Compass } from 'lucide-react';
+import { RotateCcw, Home } from 'lucide-react';
 
 export default function OfflinePage() {
-  const [isOnline, setIsOnline] = useState(false);
   const [checking, setChecking] = useState(false);
 
   useEffect(() => {
-    setIsOnline(navigator.onLine);
-
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
+    const handleOnline = () => {
+      window.location.href = '/';
     };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
   }, []);
 
   const handleRetry = () => {
@@ -35,78 +27,76 @@ export default function OfflinePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-main)] text-[var(--text-primary)] px-4 py-12 transition-colors relative overflow-hidden">
-      {/* Background ambient glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-[#6659F5]/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-md w-full text-center flex flex-col items-center relative z-10">
-        
-        {/* Brand Icon */}
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#6659F5] to-[#242447] dark:from-[#9188FF] dark:to-[#191D32] flex items-center justify-center text-white mb-8 shadow-xl shadow-[#6659F5]/20">
-          <BookOpen size={28} />
-        </div>
-
-        {/* Offline Badge & Icon */}
-        <div className="relative mb-6">
-          <div className="w-24 h-24 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-color)] flex items-center justify-center shadow-md">
-            <WifiOff size={40} className="text-[#8E96AC] dark:text-[#7A829D]" />
+    <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-main)] text-[var(--text-primary)] px-5 sm:px-8 py-8 sm:py-12 transition-colors">
+      {/* HEADER BAR */}
+      <div className="max-w-5xl w-full mx-auto pb-4 border-b-2 border-[var(--rule-strong)] flex items-center justify-between">
+        <Link href="/" className="inline-flex items-center gap-3">
+          <div className="w-9 h-9 rounded-[10px] bg-[var(--text-primary)] text-[var(--bg-main)] flex flex-col items-center justify-center">
+            <span className="font-serif-display font-bold text-sm leading-none">UY</span>
+            <span className="w-4 h-[2.5px] rounded-full bg-[var(--accent)] mt-0.5 -rotate-3" />
           </div>
-          <div className="absolute -bottom-2 -right-2 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/20 flex items-center gap-1.5 backdrop-blur-sm">
-            <span className="w-2 h-2 rounded-full bg-[#EF4444] animate-ping" />
-            Offline
-          </div>
-        </div>
+          <span className="font-grotesk font-bold text-xl tracking-[-0.02em]">
+            UYNovel
+          </span>
+        </Link>
+        <span className="eyebrow-label">Mode Luar Jaringan</span>
+      </div>
 
-        {/* Headings */}
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1F2238] dark:text-[#F5F6FF] mb-3">
-          Koneksi Internet Terputus
+      {/* EDITORIAL OFFLINE STATEMENT */}
+      <main className="max-w-5xl w-full mx-auto py-12 sm:py-16">
+        <span className="eyebrow-label">Status Koneksi</span>
+
+        <h1 className="editorial-display text-[clamp(56px,16vw,148px)] leading-[0.9] mt-2">
+          Offline.
         </h1>
-        <p className="text-sm text-[#565D75] dark:text-[#B1B7CD] leading-relaxed mb-8">
-          Perangkat Anda tidak terhubung ke jaringan internet. UYNovel tetap dapat dibuka, dan Anda dapat mengakses fitur yang sudah tersimpan di cache.
+
+        <p className="font-hand font-bold text-[clamp(26px,3.8vw,38px)] text-[var(--accent-ink)] -rotate-3 origin-left mt-2">
+          koneksi internet sedang istirahat sebentar
         </p>
 
-        {/* Actions */}
-        <div className="flex flex-col sm:flex-row items-center gap-3 w-full max-w-xs mb-8">
+        <p className="mt-6 max-w-xl text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
+          Perangkatmu saat ini belum terhubung ke jaringan internet. UYNovel tetap dapat dibuka, dan seluruh riwayat baca maupun daftar simpananmu tetap aman di memori perangkat.
+        </p>
+
+        <div className="mt-8 flex flex-wrap items-center gap-3.5">
           <button
+            type="button"
             onClick={handleRetry}
             disabled={checking}
-            className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#6659F5] hover:bg-[#5547E8] text-white font-semibold text-sm shadow-md shadow-[#6659F5]/25 transition-all cursor-pointer active:scale-95 disabled:opacity-60"
+            className="btn-ink disabled:opacity-60"
           >
+            <span className="dot" aria-hidden="true" />
             <RotateCcw size={16} className={checking ? 'animate-spin' : ''} />
             <span>{checking ? 'Memeriksa Jaringan...' : 'Coba Muat Ulang'}</span>
           </button>
-          
-          <Link
-            href="/"
-            className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border-color)] text-[#1F2238] dark:text-[#F5F6FF] font-semibold text-sm transition-all"
-          >
+
+          <Link href="/" className="btn-paper">
             <Home size={16} />
             <span>Ke Beranda</span>
           </Link>
         </div>
 
-        {/* Offline tips */}
-        <div className="w-full bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl p-4 text-left">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E96AC] dark:text-[#7A829D] mb-2.5">
-            Tips Membaca Offline:
-          </h3>
-          <ul className="text-xs text-[#565D75] dark:text-[#B1B7CD] space-y-2">
-            <li className="flex items-start gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#6659F5] dark:bg-[#9188FF] mt-1.5 shrink-0" />
-              <span>Buka kembali halaman yang sebelumnya telah Anda baca saat online.</span>
+        {/* EDITORIAL SUMMARY BOX */}
+        <div className="mt-10 max-w-xl border-2 border-[var(--rule-strong)] rounded-xl p-5 sm:p-6 bg-[var(--bg-surface)]">
+          <span className="eyebrow-label mb-3 block">Catatan Mode Offline</span>
+          <ul className="space-y-2.5 text-sm text-[var(--text-primary)]">
+            <li className="relative pl-5">
+              <span className="absolute left-0 top-2.5 w-2.5 h-[2px] bg-[var(--accent)]" />
+              Halaman yang pernah dibuka sebelumnya tetap tersimpan di cache aplikasi.
             </li>
-            <li className="flex items-start gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#6659F5] dark:bg-[#9188FF] mt-1.5 shrink-0" />
-              <span>Daftar tersimpan (Bookmark) dan riwayat tetap aman di penyimpanan lokal Anda.</span>
+            <li className="relative pl-5">
+              <span className="absolute left-0 top-2.5 w-2.5 h-[2px] bg-[var(--accent)]" />
+              Daftar seri tersimpan (Bookmark) dan riwayat bab aman di penyimpanan lokalmu.
             </li>
           </ul>
         </div>
+      </main>
 
-        {/* App Footer Info */}
-        <p className="text-[11px] text-[#8E96AC] dark:text-[#7A829D] mt-8">
-          UYNovel Progressive Web App • Versi Mandiri
-        </p>
-      </div>
+      {/* FOOTER ATTRIBUTION */}
+      <footer className="max-w-5xl w-full mx-auto pt-4 border-t border-[var(--border-color)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+        <span>© 2026 UYNovel · Dibuat oleh Akbar Iqbnu Prayoga</span>
+        <span className="mono-meta text-[10.5px]">PROGRESSIVE WEB APP</span>
+      </footer>
     </div>
   );
 }

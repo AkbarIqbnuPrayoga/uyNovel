@@ -6,65 +6,371 @@
   :root,
   html.light,
   [data-theme="light"] {
-    --bg-main: #F7F8FC;
-    --bg-surface: #FFFFFF;
-    --bg-elevated: #EEECFF;
-    --text-primary: #1F2238;
-    --text-secondary: #565D75;
-    --text-muted: #8E96AC;
-    --accent-indigo: #6659F5;
-    --accent-indigo-hover: #5547E8;
-    --accent-lavender: #C5BEFF;
-    --accent-pale-lavender: #EEECFF;
-    --border-color: #E2E5F0;
-    --border-subtle: #ECEFF8;
-    --accent-mint: #059669;
-    --accent-mint-bg: #E6F7F0;
-    --card-shadow: 0 4px 20px -2px rgba(31, 34, 56, 0.06);
-    --card-shadow-hover: 0 10px 25px -3px rgba(102, 89, 245, 0.12);
+    --bg-main: #eeeae1;
+    --bg-surface: #f6f3ec;
+    --bg-elevated: #e4dfd3;
+    --text-primary: #151412;
+    --text-secondary: #4e4a43;
+    --text-muted: #6b665d;
+    --text-old: #7d796f;
+    --border-color: #cfc9bc;
+    --border-subtle: #ded9cd;
+    --rule-strong: #151412;
+    --accent: #f0461e;
+    --accent-hover: #d93b15;
+    --accent-ink: #b8340f;
+    --accent-soft: rgba(240, 70, 30, 0.1);
+    --card-shadow: 0 6px 24px -6px rgba(21, 20, 18, 0.07);
+    --card-shadow-hover: 0 14px 32px -8px rgba(21, 20, 18, 0.14);
   }
 
   html.dark,
   :root.dark,
   .dark,
   [data-theme="dark"] {
-    --bg-main: #101221;
-    --bg-surface: #191D32;
-    --bg-elevated: #222741;
-    --text-primary: #F5F6FF;
-    --text-secondary: #B1B7CD;
-    --text-muted: #7A829D;
-    --accent-indigo: #9188FF;
-    --accent-indigo-hover: #7E74FF;
-    --accent-lavender: #C5BEFF;
-    --accent-pale-lavender: #1E233E;
-    --border-color: #303650;
-    --border-subtle: #242A42;
-    --accent-mint: #34D399;
-    --accent-mint-bg: #132E27;
-    --card-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.4);
-    --card-shadow-hover: 0 12px 32px -4px rgba(145, 136, 255, 0.15);
+    --bg-main: #151412;
+    --bg-surface: #1e1c19;
+    --bg-elevated: #282521;
+    --text-primary: #eeeae1;
+    --text-secondary: #cfc9bc;
+    --text-muted: #9c9689;
+    --text-old: #7d796f;
+    --border-color: #3b3833;
+    --border-subtle: #2c2925;
+    --rule-strong: #eeeae1;
+    --accent: #f0461e;
+    --accent-hover: #ff5a33;
+    --accent-ink: #ff6b47;
+    --accent-soft: rgba(240, 70, 30, 0.16);
+    --card-shadow: 0 8px 28px -6px rgba(0, 0, 0, 0.45);
+    --card-shadow-hover: 0 16px 36px -8px rgba(0, 0, 0, 0.65);
   }
 
-  * {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
     border-color: var(--border-color);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
 
   body {
     background-color: var(--bg-main);
     color: var(--text-primary);
-    font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     overflow-x: hidden;
     min-height: 100vh;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-manrope), var(--font-jakarta), sans-serif;
+  ::selection {
+    background-color: var(--accent);
+    color: #151412;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 }
 
-/* Custom Scrollbar for sleek aesthetic */
+/* ============================================================================
+   EDITORIAL TYPOGRAPHY & HAND-DRAWN INK UTILITIES
+   ============================================================================ */
+
+.font-serif-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.font-grotesk {
+  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+}
+
+.font-mono-label {
+  font-family: var(--font-mono), ui-monospace, Consolas, monospace;
+}
+
+.font-hand {
+  font-family: var(--font-hand), "Segoe Print", cursive;
+}
+
+/* Typewriter uppercase label */
+.eyebrow-label {
+  display: inline-block;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+/* Monospace metadata row with middle-dot separators */
+.mono-meta {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Giant Newsreader editorial display heading */
+.editorial-display {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.028em;
+  color: var(--text-primary);
+}
+
+/* Hand-drawn SVG stroke in vermilion ink */
+.ink-stroke {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Signature crossed-out word + slanted-upward handwritten correction */
+.strike-swap {
+  position: relative;
+  display: inline-block;
+  color: var(--text-old);
+  margin-right: 0.06em;
+}
+
+.strike-swap del {
+  text-decoration: none;
+}
+
+.strike-swap .strike-svg {
+  position: absolute;
+  left: -4%;
+  top: 48%;
+  width: 108%;
+  height: 0.22em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.strike-swap .fix-up {
+  position: absolute;
+  left: 42%;
+  top: -0.78em;
+  font-family: var(--font-hand), cursive;
+  font-weight: 700;
+  font-size: 0.62em;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--accent);
+  white-space: nowrap;
+  transform: rotate(-7deg);
+  transform-origin: left bottom;
+  pointer-events: none;
+}
+
+/* Hand-drawn double underline */
+.u-hand {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.u-hand svg {
+  position: absolute;
+  left: -2%;
+  bottom: -0.1em;
+  width: 104%;
+  height: 0.22em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Inline hand-drawn single underline */
+.u-mark {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.u-mark svg {
+  position: absolute;
+  left: -1%;
+  bottom: -0.26em;
+  width: 102%;
+  height: 0.36em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Slanted-upward handwritten note & margin aside */
+.hand-note {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  font-family: var(--font-hand), cursive;
+  font-weight: 700;
+  font-size: clamp(24px, 3vw, 31px);
+  line-height: 1;
+  color: var(--accent-ink);
+  transform: rotate(-3.5deg);
+  transform-origin: left center;
+}
+
+.hand-aside {
+  display: inline-block;
+  font-family: var(--font-hand), cursive;
+  font-weight: 700;
+  font-size: clamp(23px, 2.6vw, 28px);
+  line-height: 1.05;
+  color: var(--accent-ink);
+  transform: rotate(-2.5deg);
+  transform-origin: left center;
+}
+
+/* Signature Pill Button with Vermilion Dot */
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  background-color: var(--text-primary);
+  color: var(--bg-main);
+  font-family: var(--font-grotesk), sans-serif;
+  font-weight: 600;
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.15s ease, opacity 0.15s ease;
+  cursor: pointer;
+}
+
+.btn-ink:hover {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+
+.btn-ink:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-ink .dot {
+  width: 8.5px;
+  height: 8.5px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Secondary Outlined Editorial Pill Button */
+.btn-paper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--rule-strong);
+  background-color: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-grotesk), sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+}
+
+.btn-paper:hover {
+  transform: translateY(-2px);
+  background-color: var(--text-primary);
+  color: var(--bg-main);
+}
+
+.btn-paper:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Framed Cover / Screenshot treatment (outline + offset) */
+.shot-frame {
+  border-radius: 18px;
+  outline: 1.5px solid var(--rule-strong);
+  outline-offset: 4px;
+  transition: outline-offset 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.group:hover .shot-frame,
+.shot-frame:hover {
+  outline-offset: 7px;
+}
+
+/* Entrance & SVG Draw Animations */
+@media (prefers-reduced-motion: no-preference) {
+  .anim-rise-1 {
+    animation: editorialRise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .anim-rise-2 {
+    animation: editorialRise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both;
+  }
+  .anim-rise-3 {
+    animation: editorialRise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.16s both;
+  }
+  .anim-draw path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: editorialDraw 0.9s cubic-bezier(0.6, 0.1, 0.25, 1) 0.45s both;
+  }
+  .anim-draw path + path {
+    animation-delay: 0.75s;
+  }
+  .anim-pop-tilt {
+    animation: editorialTiltPop 0.55s cubic-bezier(0.2, 0.85, 0.3, 1.15) 0.7s both;
+  }
+
+  @keyframes editorialRise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.28em, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes editorialDraw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes editorialTiltPop {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0) rotate(-2deg) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-7deg) scale(1);
+    }
+  }
+}
+
+/* Custom Scrollbar for warm paper aesthetic */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

@@ -3,29 +3,29 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { 
-  ArrowLeft, 
-  Star, 
-  Users, 
-  Clock, 
-  BookOpen, 
-  Bookmark, 
-  BookmarkCheck, 
-  Play, 
-  Heart, 
-  ArrowUpDown, 
-  Share2, 
-  Check, 
-  AlertCircle 
+import {
+  ArrowLeft,
+  Star,
+  Users,
+  Clock,
+  BookOpen,
+  Bookmark,
+  BookmarkCheck,
+  Play,
+  Heart,
+  ArrowUpDown,
+  Share2,
+  Check,
+  AlertCircle,
 } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { MobileNav } from '@/components/layout/MobileNav';
-import { 
-  isBookmarked, 
-  toggleBookmark, 
-  getReadingHistory, 
-  ReadingHistoryItem 
+import {
+  isBookmarked,
+  toggleBookmark,
+  getReadingHistory,
+  ReadingHistoryItem,
 } from '@/lib/storage';
 
 function DetailContent() {
@@ -118,10 +118,11 @@ function DetailContent() {
 
   if (!url) {
     return (
-      <div className="p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] text-center">
-        <p className="text-sm text-[#565D75] dark:text-[#B1B7CD]">Parameter URL tidak ditemukan.</p>
-        <Link href="/" className="inline-block mt-4 text-xs font-semibold text-[#6659F5] hover:underline">
-          Kembali ke Beranda
+      <div className="p-8 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--rule-strong)] text-center">
+        <p className="text-sm text-[var(--text-secondary)]">Parameter URL tidak ditemukan.</p>
+        <Link href="/" className="btn-ink mt-4 text-sm">
+          <span className="dot" aria-hidden="true" />
+          <span>Kembali ke Beranda</span>
         </Link>
       </div>
     );
@@ -130,7 +131,7 @@ function DetailContent() {
   if (loading && !detail && !titleParam) {
     return (
       <div className="flex flex-col gap-8 animate-pulse">
-        <div className="h-72 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-color)]" />
+        <div className="h-80 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-color)]" />
         <div className="h-96 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)]" />
       </div>
     );
@@ -138,15 +139,20 @@ function DetailContent() {
 
   if (error && !detail) {
     return (
-      <div className="p-10 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] text-center flex flex-col items-center justify-center gap-3">
-        <AlertCircle size={32} className="text-[#6659F5] dark:text-[#9188FF]" />
-        <h2 className="text-lg font-bold text-[#1F2238] dark:text-[#F5F6FF]">Gagal Memuat Seri</h2>
-        <p className="text-xs text-[#565D75] dark:text-[#B1B7CD] max-w-sm">{error || 'Data tidak tersedia.'}</p>
+      <div className="p-10 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--rule-strong)] text-center flex flex-col items-center justify-center gap-3">
+        <AlertCircle size={32} className="text-[var(--accent)]" />
+        <h2 className="font-grotesk text-xl font-bold text-[var(--text-primary)]">
+          Gagal Memuat Seri
+        </h2>
+        <p className="text-sm text-[var(--text-secondary)] max-w-sm">
+          {error || 'Data tidak tersedia.'}
+        </p>
         <button
           onClick={() => window.location.reload()}
-          className="mt-2 px-4 py-2 rounded-full bg-[#6659F5] text-white text-xs font-medium"
+          className="btn-ink mt-2 text-sm"
         >
-          Muat Ulang
+          <span className="dot" aria-hidden="true" />
+          <span>Muat Ulang</span>
         </button>
       </div>
     );
@@ -156,7 +162,6 @@ function DetailContent() {
   const displaySynopsis = detail?.synopsis;
   const displayAuthor = detail?.author;
 
-  // Determine cover URL with resilient fallback chain
   const candidateCovers = [
     detail?.thumbnail,
     thumbParam,
@@ -171,222 +176,247 @@ function DetailContent() {
     return sortAsc ? noA - noB : noB - noA;
   });
 
-  // Determine starting chapter link
   const firstEpisode = episodes.length > 0 ? episodes[episodes.length - 1] : null;
-  const targetEpisode = lastRead 
+  const targetEpisode = lastRead
     ? { url: lastRead.episodeUrl, episodeNo: lastRead.episodeNo, title: lastRead.episodeTitle }
     : firstEpisode;
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* BACK NAVIGATION */}
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col gap-10">
+      {/* TOP BAR ACTIONS */}
+      <div className="flex items-center justify-between gap-3">
         <button
+          type="button"
           onClick={() => router.back()}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#565D75] dark:text-[#B1B7CD] hover:text-[#1F2238] dark:hover:text-[#F5F6FF] transition-colors py-1 cursor-pointer"
+          className="inline-flex items-center gap-2 font-mono-label text-xs uppercase tracking-[0.14em] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-1.5 cursor-pointer"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={15} />
           <span>Kembali</span>
         </button>
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={handleShare}
-            aria-label="Bagikan link"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs text-[#565D75] dark:text-[#B1B7CD] hover:text-[#1F2238] dark:hover:text-[#F5F6FF] transition-colors"
+            aria-label="Bagikan tautan"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--rule-strong)] font-mono-label text-[11px] uppercase tracking-[0.1em] text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            {copied ? <Check size={14} className="text-green-500" /> : <Share2 size={14} />}
+            {copied ? (
+              <Check size={13} className="text-[var(--accent)]" />
+            ) : (
+              <Share2 size={13} />
+            )}
             <span>{copied ? 'Tersalin' : 'Bagikan'}</span>
           </button>
 
           <button
+            type="button"
             onClick={handleBookmarkToggle}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${
+            className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full font-mono-label text-[11px] uppercase tracking-[0.1em] transition-all cursor-pointer ${
               bookmarked
-                ? 'bg-[#EEECFF] dark:bg-[#1E233E] text-[#6659F5] dark:text-[#9188FF] border-[#C5BEFF]'
-                : 'bg-[var(--bg-surface)] border-[var(--border-color)] text-[#565D75] dark:text-[#B1B7CD] hover:text-[#1F2238] dark:hover:text-[#F5F6FF]'
+                ? 'bg-[var(--text-primary)] text-[var(--bg-main)]'
+                : 'bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--rule-strong)] text-[var(--text-primary)]'
             }`}
           >
-            {bookmarked ? <BookmarkCheck size={14} /> : <Bookmark size={14} />}
+            {bookmarked ? (
+              <>
+                <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+                <BookmarkCheck size={13} />
+              </>
+            ) : (
+              <Bookmark size={13} />
+            )}
             <span>{bookmarked ? 'Tersimpan' : 'Simpan'}</span>
           </button>
         </div>
       </div>
 
-      {/* SERIES EDITORIAL HEADER */}
-      <div className="relative overflow-hidden rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-color)] p-6 sm:p-8 shadow-xs">
-        <div className="flex flex-col md:flex-row gap-6 sm:gap-8 items-center md:items-start">
-          
-          {/* COVER IMAGE */}
-          <div className="relative w-44 sm:w-56 aspect-[3/4] rounded-2xl overflow-hidden bg-[var(--bg-elevated)] shrink-0 shadow-md border border-[var(--border-color)]">
+      {/* EDITORIAL SERIES DOSSIER */}
+      <section className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--rule-strong)] p-6 sm:p-10">
+        <div className="flex flex-col md:flex-row gap-8 sm:gap-10 items-center md:items-start">
+          {/* FRAMED COVER */}
+          <div className="shot-frame relative w-44 sm:w-56 aspect-[3/4] overflow-hidden bg-[var(--bg-elevated)] shrink-0">
             {activeCoverSrc ? (
               <img
                 src={`/api/image-proxy?url=${encodeURIComponent(activeCoverSrc)}`}
                 alt={displayTitle}
                 onError={() => {
                   if (imgErrorCount < candidateCovers.length - 1) {
-                    setImgErrorCount(prev => prev + 1);
+                    setImgErrorCount((prev) => prev + 1);
                   }
                 }}
                 className="w-full h-full object-cover"
               />
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
-                <BookOpen size={44} className="text-[#8E96AC] dark:text-[#7A829D] opacity-40 mb-2" />
-                <span className="text-xs font-medium text-[#8E96AC] dark:text-[#7A829D] line-clamp-2">
+                <BookOpen size={40} className="text-[var(--text-muted)] opacity-40 mb-2" />
+                <span className="font-grotesk text-xs font-medium text-[var(--text-muted)] line-clamp-2">
                   {displayTitle}
                 </span>
               </div>
             )}
           </div>
 
-          {/* SERIES INFO */}
+          {/* SERIES DETAILS */}
           <div className="flex flex-col flex-1 text-center md:text-left items-center md:items-start min-w-0">
-            {/* BADGES */}
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              {detail?.status && (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wider uppercase bg-[#EEECFF] dark:bg-[#1E233E] text-[#6659F5] dark:text-[#C5BEFF]">
-                  {detail.status}
-                </span>
-              )}
-              {detail?.genre && (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-elevated)] text-[#565D75] dark:text-[#B1B7CD] border border-[var(--border-color)]">
-                  {detail.genre}
-                </span>
-              )}
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-3">
+              <span className="eyebrow-label">
+                {[detail?.genre, detail?.status].filter(Boolean).join(' · ') || 'Seri Pilihan'}
+              </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#1F2238] dark:text-[#F5F6FF] tracking-tight leading-tight mb-1">
+            <h1 className="editorial-display text-3xl sm:text-5xl md:text-6xl mb-2">
               {displayTitle}
             </h1>
 
             {displayAuthor && (
-              <p className="text-sm font-medium text-[#565D75] dark:text-[#B1B7CD] mb-4">
-                Oleh <span className="text-[#1F2238] dark:text-[#F5F6FF] font-semibold">{displayAuthor}</span>
+              <p className="font-grotesk text-sm sm:text-base text-[var(--text-secondary)] mb-5">
+                Karya{' '}
+                <strong className="text-[var(--text-primary)] font-semibold">
+                  {displayAuthor}
+                </strong>
               </p>
             )}
 
-            {/* METRICS BAR */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 py-2 px-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] text-xs text-[#565D75] dark:text-[#B1B7CD] mb-4 w-fit">
-              {detail?.rating && (
-                <div className="flex items-center gap-1.5 font-semibold text-[#6659F5] dark:text-[#9188FF]">
-                  <Star size={14} className="fill-current" />
-                  <span>{detail.rating}</span>
-                </div>
-              )}
-              {detail?.subscribers && (
-                <div className="flex items-center gap-1.5">
-                  <Users size={14} className="text-[#8E96AC] dark:text-[#7A829D]" />
-                  <span>{detail.subscribers} Pembaca</span>
-                </div>
-              )}
-              {detail?.day && (
-                <div className="flex items-center gap-1.5">
-                  <Clock size={14} className="text-[#8E96AC] dark:text-[#7A829D]" />
-                  <span className="capitalize">{detail.day}</span>
-                </div>
-              )}
-            </div>
+            {/* EDITORIAL METRICS STRIP */}
+            {(detail?.rating || detail?.subscribers || detail?.day) && (
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 py-2.5 px-4 rounded-full bg-[var(--bg-main)] border border-[var(--border-color)] font-mono-label text-[11.5px] uppercase tracking-[0.1em] text-[var(--text-secondary)] mb-5">
+                {detail?.rating && (
+                  <span className="inline-flex items-center gap-1.5 text-[var(--accent-ink)] font-semibold">
+                    <Star size={13} className="fill-current" />
+                    <span>{detail.rating}</span>
+                  </span>
+                )}
+                {detail?.subscribers && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Users size={13} />
+                    <span>{detail.subscribers} Pembaca</span>
+                  </span>
+                )}
+                {detail?.day && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock size={13} />
+                    <span>{detail.day}</span>
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* SYNOPSIS */}
             {displaySynopsis && (
-              <p className="text-xs sm:text-sm text-[#565D75] dark:text-[#B1B7CD] leading-relaxed mb-6 max-w-2xl">
+              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-7 max-w-2xl">
                 {displaySynopsis}
               </p>
             )}
 
-            {/* PRIMARY CTA */}
+            {/* CTA & HANDWRITTEN NOTE */}
             {targetEpisode && (
-              <div className="mt-auto pt-2 flex flex-wrap gap-3">
+              <div className="mt-auto flex flex-wrap items-center justify-center md:justify-start gap-5">
                 <Link
-                  href={`/read?url=${encodeURIComponent(targetEpisode.url)}&series=${encodeURIComponent(url)}&title=${encodeURIComponent(displayTitle)}`}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#6659F5] hover:bg-[#5547E8] text-white font-semibold text-sm shadow-sm shadow-[#6659F5]/30 hover:shadow-md transition-all"
+                  href={`/read?url=${encodeURIComponent(
+                    targetEpisode.url
+                  )}&series=${encodeURIComponent(url)}&title=${encodeURIComponent(displayTitle)}`}
+                  className="btn-ink"
                 >
-                  <Play size={16} fill="currentColor" />
+                  <span className="dot" aria-hidden="true" />
+                  <Play size={15} fill="currentColor" />
                   <span>
                     {lastRead ? `Lanjutkan Bab #${lastRead.episodeNo}` : 'Mulai Membaca'}
                   </span>
                 </Link>
+
+                <span className="hand-aside">langsung baca, bebas iklan!</span>
               </div>
             )}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* EPISODES SECTION */}
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
-          <div className="flex items-baseline gap-2">
-            <h2 className="text-xl sm:text-2xl font-bold text-[#1F2238] dark:text-[#F5F6FF]">
-              Daftar Episode
-            </h2>
-            <span className="text-xs text-[#8E96AC] dark:text-[#7A829D]">
-              ({episodes.length} episode dimuat)
-            </span>
+      {/* EPISODE LIST SECTION */}
+      <section className="flex flex-col gap-5">
+        <div className="border-t-2 border-[var(--rule-strong)] pt-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span className="eyebrow-label">Daftar Bab</span>
+            <div className="flex items-baseline gap-3 mt-1">
+              <h2 className="editorial-display text-3xl sm:text-5xl">
+                Pilih episode.
+              </h2>
+              <span className="mono-meta text-[11px]">
+                ({episodes.length} dimuat)
+              </span>
+            </div>
           </div>
 
           <button
+            type="button"
             onClick={() => setSortAsc(!sortAsc)}
-            className="inline-flex items-center gap-1.5 text-xs text-[#565D75] dark:text-[#B1B7CD] hover:text-[#1F2238] dark:hover:text-[#F5F6FF] px-2.5 py-1 rounded-lg hover:bg-[var(--bg-elevated)] transition-colors"
+            className="inline-flex items-center gap-2 self-start sm:self-auto h-9 px-3.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--rule-strong)] font-mono-label text-[11px] uppercase tracking-[0.1em] text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            <ArrowUpDown size={14} />
-            <span>{sortAsc ? 'Terlama ke Terbaru' : 'Terbaru ke Terlama'}</span>
+            <ArrowUpDown size={13} className="text-[var(--accent)]" />
+            <span>{sortAsc ? 'Terlama → Terbaru' : 'Terbaru → Terlama'}</span>
           </button>
         </div>
 
-        {/* EPISODE LIST */}
-        <div className="flex flex-col gap-2">
+        {/* EPISODE ROWS */}
+        <div className="flex flex-col divide-y divide-[var(--border-color)] border-t border-b border-[var(--border-color)]">
           {sortedEpisodes.map((ep: any, idx: number) => {
             const isLastReadEp = lastRead?.episodeUrl === ep.url;
+            const epNum = String(ep.episodeNo || idx + 1).padStart(2, '0');
+
             return (
               <Link
                 key={ep.url || idx}
-                href={`/read?url=${encodeURIComponent(ep.url)}&series=${encodeURIComponent(url)}&title=${encodeURIComponent(displayTitle)}`}
-                className={`flex items-center gap-3.5 sm:gap-4 p-2.5 sm:p-3 rounded-2xl border transition-all duration-200 group ${
+                href={`/read?url=${encodeURIComponent(ep.url)}&series=${encodeURIComponent(
+                  url
+                )}&title=${encodeURIComponent(displayTitle)}`}
+                className={`flex items-center gap-3.5 sm:gap-5 py-3.5 px-2 sm:px-3 transition-colors group ${
                   isLastReadEp
-                    ? 'bg-[#EEECFF]/40 dark:bg-[#1E233E]/40 border-[#C5BEFF] dark:border-[#9188FF]/50'
-                    : 'bg-[var(--bg-surface)] border-[var(--border-color)] hover:border-[#6659F5] dark:hover:border-[#9188FF] hover:bg-[var(--bg-elevated)]'
+                    ? 'bg-[var(--bg-surface)]'
+                    : 'hover:bg-[var(--bg-surface)]/70'
                 }`}
               >
+                {/* NUMBER */}
+                <span className="font-mono-label text-xs sm:text-sm text-[var(--accent-ink)] w-9 shrink-0">
+                  #{epNum}
+                </span>
+
                 {/* THUMBNAIL */}
-                <div className="relative w-20 sm:w-28 aspect-video rounded-xl overflow-hidden bg-[var(--bg-elevated)] shrink-0">
+                <div className="relative w-20 sm:w-28 aspect-video rounded-xl overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border-color)] shrink-0">
                   {ep.thumbnail ? (
                     <img
                       src={`/api/image-proxy?url=${encodeURIComponent(ep.thumbnail)}`}
                       alt={ep.title || 'Episode'}
+                      loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <BookOpen size={18} className="text-[#8E96AC] dark:text-[#7A829D] opacity-40" />
+                      <BookOpen size={16} className="text-[var(--text-muted)] opacity-40" />
                     </div>
                   )}
-
-                  <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-black/75 text-white backdrop-blur-xs">
-                    #{ep.episodeNo}
-                  </div>
                 </div>
 
-                {/* DETAILS */}
+                {/* EPISODE INFO */}
                 <div className="flex flex-col flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-xs sm:text-sm text-[#1F2238] dark:text-[#F5F6FF] group-hover:text-[#6659F5] dark:group-hover:text-[#9188FF] transition-colors line-clamp-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-grotesk font-semibold text-sm sm:text-base text-[var(--text-primary)] group-hover:text-[var(--accent-ink)] transition-colors line-clamp-1">
                       {ep.title}
                     </h3>
                     {isLastReadEp && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#6659F5] text-white shrink-0">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono-label text-[10px] uppercase tracking-[0.1em] bg-[var(--text-primary)] text-[var(--bg-main)] shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
                         Terakhir Dibaca
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs text-[#8E96AC] dark:text-[#7A829D] mt-1">
+                  <div className="flex items-center gap-3 font-mono-label text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mt-1">
                     {ep.date && <span>{ep.date}</span>}
                     {ep.likes && (
-                      <div className="flex items-center gap-1 text-[#565D75] dark:text-[#B1B7CD]">
-                        <Heart size={11} className="text-[#6659F5] dark:text-[#9188FF] fill-[#6659F5]/30 dark:fill-[#9188FF]/30" />
+                      <span className="inline-flex items-center gap-1 text-[var(--text-secondary)]">
+                        <Heart size={11} className="text-[var(--accent)] fill-[var(--accent)]" />
                         <span>{ep.likes}</span>
-                      </div>
+                      </span>
                     )}
                   </div>
                 </div>
@@ -395,17 +425,22 @@ function DetailContent() {
           })}
         </div>
 
-        {/* LOAD MORE BUTTON */}
+        {/* LOAD MORE */}
         {hasMore && (
-          <button
-            onClick={loadMore}
-            disabled={loadingMore}
-            className="w-full py-3.5 mt-4 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border-color)] text-xs sm:text-sm font-semibold text-[#1F2238] dark:text-[#F5F6FF] hover:border-[#6659F5] dark:hover:border-[#9188FF] transition-all disabled:opacity-50"
-          >
-            {loadingMore ? 'Memuat Episode Lainnya...' : 'Muat Lebih Banyak Episode'}
-          </button>
+          <div className="pt-2 flex justify-center">
+            <button
+              type="button"
+              onClick={loadMore}
+              disabled={loadingMore}
+              className="btn-paper w-full sm:w-auto disabled:opacity-50"
+            >
+              <span>
+                {loadingMore ? 'Memuat Episode Lainnya...' : 'Muat Lebih Banyak Episode'}
+              </span>
+            </button>
+          </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
@@ -415,7 +450,7 @@ export default function DetailPage() {
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-primary)] transition-colors pb-16 md:pb-0">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 py-6 sm:py-8">
         <Suspense
           fallback={
             <div className="flex flex-col gap-6 animate-pulse">

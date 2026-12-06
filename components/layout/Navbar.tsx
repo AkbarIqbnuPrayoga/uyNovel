@@ -3,19 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { 
-  BookOpen, 
-  Search, 
-  Sun, 
-  Moon, 
-  Bookmark, 
-  History, 
-  Menu, 
-  X, 
-  Sparkles,
-  TrendingUp,
-  Compass
-} from 'lucide-react';
+import { Search, Sun, Moon, Menu, X, Download } from 'lucide-react';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { getBookmarks, getReadingHistory } from '@/lib/storage';
 
@@ -28,8 +16,8 @@ export function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const [bookmarkCount, setBookmarkCount] = useState(0);
   const [historyCount, setHistoryCount] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
 
-  // Sync counts on mount and events
   useEffect(() => {
     const updateCounts = () => {
       setBookmarkCount(getBookmarks().length);
@@ -46,6 +34,34 @@ export function Navbar() {
     };
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isInput =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable);
+
+      if (e.key === '/' && !isInput) {
+        e.preventDefault();
+        setSearchOpen(true);
+      } else if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -56,145 +72,169 @@ export function Navbar() {
   };
 
   const navLinks = [
-    { label: 'Home', href: '/', icon: Sparkles },
-    { label: 'Explore', href: '/search', icon: Compass },
-    { label: 'Trending', href: '/#trending', icon: TrendingUp },
+    { label: 'Beranda', href: '/' },
+    { label: 'Jelajah', href: '/search' },
+    { label: 'Trending', href: '/#trending' },
+    { label: 'Tentang', href: '/#tentang' },
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full backdrop-blur-md bg-[var(--bg-surface)]/90 border-b border-[var(--border-color)] transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
-        
-        {/* LOGO */}
-        <Link 
-          href="/" 
-          className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6659F5] rounded-xl py-1 px-1.5 -ml-1.5 transition-transform"
-        >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#6659F5] to-[#242447] dark:from-[#9188FF] dark:to-[#191D32] flex items-center justify-center text-white shadow-sm shadow-[#6659F5]/20 group-hover:scale-105 transition-transform">
-            <BookOpen size={20} className="text-white drop-shadow-sm" />
-          </div>
-          <div className="flex flex-col">
-            <div className="flex items-baseline gap-0.5">
-              <span className="text-xl font-extrabold tracking-tight text-[#1F2238] dark:text-[#F5F6FF]">
-                UY<span className="text-[#6659F5] dark:text-[#9188FF]">Novel</span>
+    <header className="sticky top-0 z-50 w-full bg-[var(--bg-main)]/95 backdrop-blur-md pt-3 sm:pt-4 transition-colors duration-200">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="flex items-center justify-between gap-4 pb-3.5 border-b-2 border-[var(--rule-strong)]">
+          {/* BRAND MARK */}
+          <Link
+            href="/"
+            aria-label="UYNovel, halaman utama"
+            className="inline-flex items-center gap-3 min-h-[44px] group"
+          >
+            <div
+              className={`w-9 h-9 rounded-[10px] bg-[var(--text-primary)] text-[var(--bg-main)] flex flex-col items-center justify-center shrink-0 transition-transform duration-300 ${
+                scrolled ? 'scale-90' : 'scale-100'
+              } group-hover:-rotate-3`}
+            >
+              <span className="font-serif-display font-bold text-sm leading-none tracking-tight">
+                UY
+              </span>
+              <span className="w-4 h-[2.5px] rounded-full bg-[var(--accent)] mt-0.5 -rotate-3" />
+            </div>
+
+            <div className="flex items-baseline gap-2">
+              <span className="font-grotesk font-bold text-xl sm:text-[22px] tracking-[-0.02em] text-[var(--text-primary)]">
+                UYNovel
+              </span>
+              <span className="hidden lg:inline-block font-hand font-bold text-lg text-[var(--accent-ink)] -rotate-3 select-none">
+                edisi kertas
               </span>
             </div>
-            <span className="text-[10px] uppercase font-semibold tracking-wider text-[#8E96AC] dark:text-[#7A829D] -mt-1">
-              Digital Editorial
-            </span>
+          </Link>
+
+          {/* DESKTOP NAVIGATION */}
+          <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-1">
+            {navLinks.map((link) => {
+              const isActive =
+                link.href === '/'
+                  ? pathname === '/'
+                  : pathname.startsWith(link.href) && !link.href.includes('#');
+
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className={`inline-flex items-center justify-center min-h-[42px] px-3 font-mono-label text-[12.5px] tracking-[0.14em] uppercase transition-colors ${
+                    isActive
+                      ? 'text-[var(--text-primary)] underline decoration-[var(--accent)] decoration-2 underline-offset-[7px]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline hover:decoration-[var(--accent)] hover:decoration-2 hover:underline-offset-[7px]'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* RIGHT CONTROLS */}
+          <div className="flex items-center gap-2">
+            {/* Quick Search Pill (Desktop/Tablet) */}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Cari webtoon atau manga"
+              className="hidden sm:inline-flex items-center gap-2.5 h-10 px-3.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--rule-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <Search size={14} className="text-[var(--accent)]" />
+              <span className="font-mono-label text-[11.5px] tracking-[0.1em] uppercase">
+                Cari cerita
+              </span>
+              <kbd className="hidden lg:inline-block ml-1 px-1.5 py-0.5 font-mono-label text-[10px] bg-[var(--bg-elevated)] text-[var(--text-muted)] rounded border border-[var(--border-color)]">
+                /
+              </kbd>
+            </button>
+
+            {/* Mobile Search Button */}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Cari judul"
+              className="sm:hidden w-10 h-10 inline-flex items-center justify-center rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--rule-strong)] transition-colors cursor-pointer"
+            >
+              <Search size={17} />
+            </button>
+
+            {/* Paper / Ink Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Ganti ke mode ${theme === 'dark' ? 'kertas terang' : 'tinta malam'}`}
+              title={`Mode ${theme === 'dark' ? 'Kertas Terang' : 'Tinta Malam'}`}
+              className="w-10 h-10 inline-flex items-center justify-center rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--rule-strong)] text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              {theme === 'dark' ? (
+                <Sun size={17} className="text-[var(--accent)]" />
+              ) : (
+                <Moon size={17} className="text-[var(--text-primary)]" />
+              )}
+            </button>
+
+            {/* Mobile Menu Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Menu navigasi"
+              className="md:hidden w-10 h-10 inline-flex items-center justify-center rounded-full bg-[var(--text-primary)] text-[var(--bg-main)] transition-transform active:scale-95 cursor-pointer"
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
-        </Link>
-
-        {/* DESKTOP NAV LINKS */}
-        <nav className="hidden md:flex items-center gap-1 bg-[var(--bg-main)] px-2 py-1.5 rounded-full border border-[var(--border-color)] shadow-xs">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href;
-            const Icon = link.icon;
-            return (
-              <Link
-                key={link.label}
-                href={link.href}
-                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition-all ${
-                  isActive
-                    ? 'bg-[#6659F5] text-white shadow-sm dark:bg-[#9188FF] dark:text-[#101221]'
-                    : 'text-[#565D75] dark:text-[#B1B7CD] hover:text-[#1F2238] dark:hover:text-[#F5F6FF] hover:bg-[#EEECFF] dark:hover:bg-[#222741]'
-                }`}
-              >
-                <Icon size={15} />
-                <span>{link.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* RIGHT CONTROLS */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          
-          {/* Quick Search Button */}
-          <button
-            onClick={() => setSearchOpen(true)}
-            aria-label="Cari webtoon atau manga"
-            className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-color)] text-[#565D75] dark:text-[#B1B7CD] hover:border-[#6659F5] dark:hover:border-[#9188FF] hover:text-[#1F2238] dark:hover:text-[#F5F6FF] transition-all text-xs"
-          >
-            <Search size={14} className="text-[#6659F5] dark:text-[#9188FF]" />
-            <span className="hidden lg:inline">Cari judul webtoon...</span>
-            <span className="lg:hidden">Cari...</span>
-            <kbd className="hidden lg:inline-block ml-2 px-1.5 py-0.5 text-[10px] font-semibold bg-[var(--bg-surface)] text-[#565D75] dark:text-[#B1B7CD] rounded border border-[var(--border-color)]">
-              /
-            </kbd>
-          </button>
-
-          {/* Mobile search icon */}
-          <button
-            onClick={() => setSearchOpen(true)}
-            aria-label="Cari judul"
-            className="sm:hidden p-2.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] text-[#565D75] dark:text-[#B1B7CD] hover:text-[#6659F5] transition-colors"
-          >
-            <Search size={18} />
-          </button>
-
-          {/* Theme Toggle Button */}
-          <button
-            onClick={toggleTheme}
-            aria-label={`Ganti ke tema ${theme === 'dark' ? 'terang' : 'gelap'}`}
-            title={`Ganti ke tema ${theme === 'dark' ? 'terang' : 'gelap'}`}
-            className="p-2.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] text-[#565D75] dark:text-[#C5BEFF] hover:text-[#6659F5] dark:hover:text-[#9188FF] hover:bg-[#EEECFF] dark:hover:bg-[#222741] transition-all cursor-pointer"
-          >
-            {theme === 'dark' ? (
-              <Sun size={18} className="text-[#C5BEFF]" />
-            ) : (
-              <Moon size={18} className="text-[#6659F5]" />
-            )}
-          </button>
-
-          {/* Mobile Menu Toggle */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Menu navigasi"
-            className="md:hidden p-2.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] text-[#1F2238] dark:text-[#F5F6FF] hover:text-[#6659F5] transition-colors"
-          >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
         </div>
       </div>
 
-      {/* QUICK SEARCH MODAL OVERLAY */}
+      {/* QUICK SEARCH MODAL */}
       {searchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
-          <div 
-            className="w-full max-w-xl bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-color)] shadow-2xl p-4 overflow-hidden"
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/55 backdrop-blur-xs">
+          <div
+            className="w-full max-w-xl bg-[var(--bg-surface)] rounded-2xl border-2 border-[var(--rule-strong)] shadow-2xl p-5 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <form onSubmit={handleSearchSubmit} className="flex items-center gap-3 border-b border-[var(--border-color)] pb-3">
-              <Search size={20} className="text-[#6659F5] dark:text-[#9188FF] shrink-0" />
+            <div className="flex items-center justify-between mb-2">
+              <span className="eyebrow-label">Pencarian Cepat</span>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="font-mono-label text-[11px] uppercase tracking-widest text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                ESC · Tutup
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSearchSubmit}
+              className="flex items-center gap-3 border-b-2 border-[var(--rule-strong)] pb-3 pt-1"
+            >
+              <Search size={20} className="text-[var(--accent)] shrink-0" />
               <input
                 type="text"
                 autoFocus
-                placeholder="Cari webtoon, manga, atau judul cerita..."
+                placeholder="Ketik judul webtoon, manga, atau cerita..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent text-[#1F2238] dark:text-[#F5F6FF] placeholder-[#8E96AC] dark:placeholder-[#7A829D] text-base outline-none"
+                className="w-full bg-transparent text-[var(--text-primary)] placeholder-[var(--text-muted)] font-grotesk text-base sm:text-lg outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="text-xs text-[#565D75] dark:text-[#B1B7CD] hover:text-[#1F2238] dark:hover:text-[#F5F6FF] px-2 py-1"
+                  className="font-mono-label text-[11px] uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-primary)] px-2 py-1 cursor-pointer"
                 >
-                  Clear
+                  Hapus
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => setSearchOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-[var(--bg-elevated)] text-[#565D75] dark:text-[#B1B7CD]"
-              >
-                <X size={18} />
-              </button>
             </form>
 
-            <div className="pt-3 flex flex-wrap items-center gap-2 text-xs text-[#565D75] dark:text-[#B1B7CD]">
-              <span>Saran pencarian:</span>
+            <div className="pt-4 flex flex-wrap items-center gap-2">
+              <span className="font-mono-label text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] mr-1">
+                Populer:
+              </span>
               {['Tower of God', 'Omniscient Reader', 'Lookism', 'Eleceed'].map((item) => (
                 <button
                   key={item}
@@ -203,7 +243,7 @@ export function Navbar() {
                     router.push(`/search?q=${encodeURIComponent(item)}`);
                     setSearchOpen(false);
                   }}
-                  className="px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] hover:bg-[#EEECFF] dark:hover:bg-[#1E233E] hover:text-[#6659F5] dark:hover:text-[#9188FF] transition-colors"
+                  className="px-3 py-1 rounded-full bg-[var(--bg-elevated)] hover:bg-[var(--text-primary)] text-[var(--text-primary)] hover:text-[var(--bg-main)] font-mono-label text-[11px] uppercase tracking-[0.08em] transition-colors cursor-pointer"
                 >
                   {item}
                 </button>
@@ -214,64 +254,65 @@ export function Navbar() {
         </div>
       )}
 
-      {/* MOBILE MENU DRAWER */}
+      {/* MOBILE DRAWER */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[var(--border-color)] bg-[var(--bg-surface)] px-4 py-4 flex flex-col gap-3 shadow-lg animate-in slide-in-from-top-2">
-          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)]">
-            <Search size={16} className="text-[#6659F5] dark:text-[#9188FF]" />
-            <input
-              type="text"
-              placeholder="Cari judul..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-transparent text-sm w-full outline-none text-[#1F2238] dark:text-[#F5F6FF] placeholder-[#8E96AC] dark:placeholder-[#7A829D]"
-            />
-          </form>
+        <div className="md:hidden max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="border-b-2 border-[var(--rule-strong)] bg-[var(--bg-surface)] p-4 rounded-b-2xl flex flex-col gap-4 shadow-xl">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-color)]"
+            >
+              <Search size={16} className="text-[var(--accent)] shrink-0" />
+              <input
+                type="text"
+                placeholder="Cari judul komik..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="bg-transparent text-sm w-full outline-none text-[var(--text-primary)] placeholder-[var(--text-muted)]"
+              />
+            </form>
 
-          <div className="flex flex-col gap-1 pt-1">
-            {navLinks.map((link) => {
-              const isActive = pathname === link.href;
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                    isActive
-                      ? 'bg-[#6659F5] text-white dark:bg-[#9188FF] dark:text-[#101221]'
-                      : 'text-[#565D75] dark:text-[#B1B7CD] hover:bg-[var(--bg-elevated)]'
-                  }`}
-                >
-                  <Icon size={18} />
-                  <span>{link.label}</span>
-                </Link>
-              );
-            })}
+            <div className="flex flex-col divide-y divide-[var(--border-color)]">
+              {navLinks.map((link, idx) => {
+                const isActive = pathname === link.href;
+                return (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center justify-between py-3 font-grotesk font-semibold text-base ${
+                      isActive ? 'text-[var(--accent-ink)]' : 'text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono-label text-xs text-[var(--accent-ink)]">
+                        0{idx + 1}
+                      </span>
+                      <span>{link.label}</span>
+                    </div>
+                    <span className="font-mono-label text-xs text-[var(--text-muted)]">→</span>
+                  </Link>
+                );
+              })}
+            </div>
 
-            {/* PWA INSTALL BUTTON FOR MOBILE */}
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 window.dispatchEvent(new CustomEvent('uynovel-open-install-prompt'));
               }}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-[#EEECFF] dark:bg-[#1E233E] text-[#6659F5] dark:text-[#9188FF] hover:opacity-90 transition-opacity mt-1 cursor-pointer"
+              className="btn-ink w-full justify-center text-sm"
             >
-              <div className="w-5 h-5 rounded-md bg-[#6659F5] text-white flex items-center justify-center shrink-0">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-              </div>
-              <span>Pasang Aplikasi (PWA)</span>
+              <span className="dot" aria-hidden="true" />
+              <Download size={15} />
+              <span>Pasang Aplikasi</span>
             </button>
-          </div>
 
-          <div className="pt-2 border-t border-[var(--border-color)] flex items-center justify-between text-xs text-[#8E96AC] dark:text-[#7A829D]">
-            <span>{bookmarkCount} Disimpan</span>
-            <span>{historyCount} Riwayat Baca</span>
+            <div className="pt-2 border-t border-[var(--border-color)] flex items-center justify-between mono-meta text-[11px]">
+              <span>{bookmarkCount} Tersimpan</span>
+              <span>{historyCount} Riwayat Baca</span>
+            </div>
           </div>
         </div>
       )}

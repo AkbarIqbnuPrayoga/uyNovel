@@ -15,8 +15,9 @@ export default function Icon() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(135deg, #101221 0%, #242447 50%, #6659F5 100%)',
-          borderRadius: '120px',
+          background: '#151412',
+          borderRadius: '112px',
+          border: '12px solid #eeeae1',
         }}
       >
         <div
@@ -24,23 +25,23 @@ export default function Icon() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: 160,
+            fontSize: 172,
             fontWeight: 800,
-            color: '#FFFFFF',
-            fontFamily: 'sans-serif',
-            letterSpacing: '-6px',
-            textShadow: '0 8px 24px rgba(0,0,0,0.4)',
+            color: '#eeeae1',
+            fontFamily: 'serif',
+            letterSpacing: '-8px',
           }}
         >
           UY
         </div>
         <div
           style={{
-            width: '80px',
-            height: '8px',
-            borderRadius: '4px',
-            background: '#C5BEFF',
-            marginTop: '8px',
+            width: '108px',
+            height: '14px',
+            borderRadius: '999px',
+            background: '#f0461e',
+            marginTop: '4px',
+            transform: 'rotate(-4deg)',
           }}
         />
       </div>

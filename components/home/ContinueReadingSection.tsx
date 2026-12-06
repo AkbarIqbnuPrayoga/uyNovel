@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { History, Play, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { getReadingHistory, ReadingHistoryItem } from '@/lib/storage';
 
 export function ContinueReadingSection() {
@@ -24,67 +24,69 @@ export function ContinueReadingSection() {
   }
 
   return (
-    <section id="continue-reading" className="flex flex-col gap-4 pt-2">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-[#EEECFF] dark:bg-[#1E233E] text-[#6659F5] dark:text-[#9188FF]">
-            <History size={18} />
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#1F2238] dark:text-[#F5F6FF]">
-              Lanjutkan Membaca
-            </h2>
-            <p className="text-xs text-[#565D75] dark:text-[#B1B7CD]">
-              Cerita yang baru saja Anda baca sebelumnya
-            </p>
-          </div>
+    <section id="continue-reading" className="pt-8 sm:pt-12">
+      {/* ARCHITECTURAL SECTION HEADER */}
+      <div className="border-t-2 border-[var(--rule-strong)] pt-5 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 items-baseline mb-7">
+        <div className="lg:col-span-3">
+          <span className="eyebrow-label">Riwayat Baca</span>
+        </div>
+        <div className="lg:col-span-9 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="editorial-display text-3xl sm:text-5xl">
+            Lanjutkan bab terakhir.
+          </h2>
+          <span className="hand-aside">langsung dari halamanmu</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        {history.slice(0, 3).map((item) => (
-          <div
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {history.slice(0, 3).map((item, idx) => (
+          <Link
             key={item.url}
-            className="flex items-center gap-3.5 p-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[#6659F5] dark:hover:border-[#9188FF] shadow-xs hover:shadow-md transition-all group"
+            href={`/read?url=${encodeURIComponent(item.episodeUrl)}&series=${encodeURIComponent(
+              item.url
+            )}&title=${encodeURIComponent(item.title)}`}
+            className="flex items-center gap-4 p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--rule-strong)] transition-all group"
           >
-            {/* THUMB */}
-            <div className="relative w-16 h-20 rounded-xl overflow-hidden bg-[var(--bg-elevated)] shrink-0">
+            {/* THUMBNAIL */}
+            <div className="relative w-16 h-[88px] rounded-xl overflow-hidden bg-[var(--bg-elevated)] border border-[var(--rule-strong)]/70 shrink-0">
               {item.thumbnail ? (
                 <img
                   src={`/api/image-proxy?url=${encodeURIComponent(item.thumbnail)}`}
                   alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <BookOpen size={20} className="text-[#8E96AC] dark:text-[#7A829D] opacity-50" />
+                  <BookOpen size={20} className="text-[var(--text-muted)] opacity-50" />
                 </div>
               )}
             </div>
 
-            {/* INFO */}
+            {/* DETAILS */}
             <div className="flex flex-col flex-1 min-w-0">
-              <span className="text-[11px] font-semibold text-[#6659F5] dark:text-[#9188FF] uppercase tracking-wider">
-                Bab #{item.episodeNo}
-              </span>
-              <h3 className="font-semibold text-sm text-[#1F2238] dark:text-[#F5F6FF] line-clamp-1 group-hover:text-[#6659F5] dark:group-hover:text-[#9188FF] transition-colors">
+              <div className="flex items-center gap-2">
+                <span className="font-mono-label text-[11px] text-[var(--accent-ink)] uppercase tracking-[0.14em]">
+                  0{idx + 1} · Bab #{item.episodeNo}
+                </span>
+              </div>
+
+              <h3 className="font-grotesk font-semibold text-base text-[var(--text-primary)] line-clamp-1 mt-0.5 group-hover:text-[var(--accent-ink)] transition-colors">
                 {item.title}
               </h3>
-              <p className="text-xs text-[#8E96AC] dark:text-[#7A829D] line-clamp-1 mt-0.5">
+
+              <p className="text-xs text-[var(--text-muted)] line-clamp-1 mt-0.5">
                 {item.episodeTitle || `Episode ${item.episodeNo}`}
               </p>
 
-              <div className="pt-2 mt-auto">
-                <Link
-                  href={`/read?url=${encodeURIComponent(item.episodeUrl)}&series=${encodeURIComponent(item.url)}&title=${encodeURIComponent(item.title)}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6659F5] dark:text-[#9188FF] hover:underline"
-                >
-                  <Play size={12} fill="currentColor" />
-                  <span>Lanjutkan</span>
-                </Link>
-              </div>
+              <span className="inline-flex items-center gap-1.5 font-mono-label text-[11px] uppercase tracking-[0.12em] text-[var(--text-primary)] group-hover:text-[var(--accent-ink)] mt-2.5">
+                <span>Buka kembali</span>
+                <ArrowRight
+                  size={13}
+                  className="group-hover:translate-x-1 transition-transform"
+                />
+              </span>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </section>

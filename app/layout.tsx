@@ -1,38 +1,57 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, Manrope, Literata } from 'next/font/google';
+import { Newsreader, Inter, Space_Grotesk, JetBrains_Mono, Caveat } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { PwaInstallPrompt } from '@/components/pwa/PwaInstallPrompt';
 
-const plusJakarta = Plus_Jakarta_Sans({
+const newsreader = Newsreader({
   subsets: ['latin'],
-  variable: '--font-jakarta',
+  variable: '--font-serif',
+  display: 'swap',
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+});
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-sans',
   display: 'swap',
   weight: ['400', '500', '600', '700'],
 });
 
-const manrope = Manrope({
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  variable: '--font-manrope',
+  variable: '--font-grotesk',
   display: 'swap',
-  weight: ['500', '600', '700', '800'],
+  weight: ['500', '600', '700'],
 });
 
-const literata = Literata({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  variable: '--font-literata',
+  variable: '--font-mono',
   display: 'swap',
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
+});
+
+const caveat = Caveat({
+  subsets: ['latin'],
+  variable: '--font-hand',
+  display: 'swap',
+  weight: ['600', '700'],
 });
 
 export const metadata: Metadata = {
-  title: 'UYNovel — Platform Baca Webtoon, Manga, dan Novel',
-  description: 'Temukan dan baca webtoon, manga, dan novel dengan pengalaman membaca digital modern, estetik, dan nyaman.',
+  title: 'UYNovel — Ruang Baca Webtoon, Manga & Novel Bergaya Kertas',
+  description:
+    'Temukan dan baca webtoon, manga, dan komik pilihan tanpa gangguan iklan dalam balutan estetika kertas editorial yang hangat. Dirancang oleh Akbar Iqbnu Prayoga.',
   manifest: '/manifest.json',
   applicationName: 'UYNovel',
+  authors: [{ name: 'Akbar Iqbnu Prayoga' }],
+  creator: 'Akbar Iqbnu Prayoga',
+  publisher: 'Akbar Iqbnu Prayoga',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     title: 'UYNovel',
   },
   icons: {
@@ -51,7 +70,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#101221',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#eeeae1' },
+    { media: '(prefers-color-scheme: dark)', color: '#151412' },
+  ],
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -59,9 +81,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html 
-      lang="id" 
-      className={`${plusJakarta.variable} ${manrope.variable} ${literata.variable}`}
+    <html
+      lang="id"
+      className={`${newsreader.variable} ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${caveat.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -69,7 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="UYNovel" />
         <script
           dangerouslySetInnerHTML={{
@@ -77,8 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               (function() {
                 try {
                   var saved = localStorage.getItem('uynovel-theme');
-                  var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  var theme = saved ? saved : (prefersDark ? 'dark' : 'light');
+                  var theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
                   var root = document.documentElement;
                   if (theme === 'dark') {
                     root.classList.add('dark');
@@ -92,12 +113,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     root.style.colorScheme = 'light';
                   }
                 } catch(e) {}
+
+                window.__uynovelDeferredPrompt = null;
+                window.addEventListener('beforeinstallprompt', function(e) {
+                  e.preventDefault();
+                  window.__uynovelDeferredPrompt = e;
+                });
               })();
             `,
           }}
         />
       </head>
-      <body className="antialiased selection:bg-[#6659F5]/20 selection:text-[#6659F5] dark:selection:bg-[#9188FF]/30 dark:selection:text-[#C5BEFF]">
+      <body className="antialiased">
         <ThemeProvider>
           {children}
           <PwaInstallPrompt />
@@ -121,4 +148,3 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
-

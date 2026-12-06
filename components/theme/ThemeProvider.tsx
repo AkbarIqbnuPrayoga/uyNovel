@@ -29,25 +29,21 @@ function applyThemeToDOM(t: Theme) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('dark');
-  const [mounted, setMounted] = useState(false);
+  const [theme, setThemeState] = useState<Theme>('light');
 
   useEffect(() => {
-    setMounted(true);
     try {
       const savedTheme = localStorage.getItem('uynovel-theme') as Theme | null;
       if (savedTheme === 'light' || savedTheme === 'dark') {
         setThemeState(savedTheme);
         applyThemeToDOM(savedTheme);
       } else {
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const initialTheme: Theme = prefersDark ? 'dark' : 'light';
-        setThemeState(initialTheme);
-        applyThemeToDOM(initialTheme);
+        setThemeState('light');
+        applyThemeToDOM('light');
       }
-    } catch (e) {
-      setThemeState('dark');
-      applyThemeToDOM('dark');
+    } catch {
+      setThemeState('light');
+      applyThemeToDOM('light');
     }
   }, []);
 
@@ -55,7 +51,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setThemeState(newTheme);
     try {
       localStorage.setItem('uynovel-theme', newTheme);
-    } catch (e) {}
+    } catch {}
     applyThemeToDOM(newTheme);
   };
 
